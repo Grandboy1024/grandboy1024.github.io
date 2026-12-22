@@ -2,7 +2,7 @@ import { defineAstroPaperConfig } from "./src/types/config";
 
 export default defineAstroPaperConfig({
   site: {
-    url: "https://grandboy1024.github.io/grandboy.github.io/",
+    url: "https://grandboy1024.github.io/",
     title: "Grandboy",
     description: "A minimal, responsive and SEO-friendly Astro blog theme.",
     author: "Sat Naing",
@@ -23,13 +23,13 @@ export default defineAstroPaperConfig({
     showBackButton: true,
     editPost: {
       enabled: true,
-      url: "https://github.com/Grandboy1024/grandboy.github.io/edit/main/",
+      url: "https://github.com/Grandboy1024/grandboy1024.github.io/edit/master/",
     },
     search: "pagefind",
     toc: true,
   },
   socials: [
-    { name: "github",   url: "https://github.com/Grandboy1024/grandboy.github.io" },
+    { name: "github",   url: "https://github.com/Grandboy1024/grandboy1024.github.io" },
     { name: "x",        url: "https://x.com/username" },
     { name: "linkedin", url: "https://www.linkedin.com/in/username/" },
     { name: "mail",     url: "mailto:yourmail@gmail.com" },
