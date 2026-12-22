@@ -23,7 +23,7 @@ export default defineAstroPaperConfig({
     showBackButton: true,
     editPost: {
       enabled: true,
-      url: "https://github.com/Grandboy1024/grandboy1024.github.io/edit/master/",
+      url: "https://github.com/Grandboy1024/grandboy1024.github.io/edit/main/",
     },
     search: "pagefind",
     toc: true,

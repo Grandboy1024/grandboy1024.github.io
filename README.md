@@ -29,6 +29,7 @@ featured: false
 ```
 
 常用字段说明：
+
 - `title`: 文章标题（必填）
 - `pubDatetime`: 发布时间，ISO 8601 格式（必填）
 - `description`: 文章摘要（必填）
@@ -54,14 +55,14 @@ pnpm build
 
 博客使用 [Grandboy1024/grandboy1024.github.io](https://github.com/Grandboy1024/grandboy1024.github.io) 的 GitHub Pages，访问地址为 [https://grandboy1024.github.io/](https://grandboy1024.github.io/)。Git 远程地址为 `git@github.com:Grandboy1024/grandboy1024.github.io.git`。
 
-首次部署时，在仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。如果 `github-pages` 环境限制了部署分支，请在 **Settings → Environments → github-pages** 确认已允许 `master`。如果之前已推送过代码，可在 **Actions → Deploy to GitHub Pages → Run workflow** 选择 `master` 手动运行一次。
+首次部署时，在仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。如果 `github-pages` 环境限制了部署分支，请在 **Settings → Environments → github-pages** 确认已允许 `main`。如果之前已推送过代码，可在 **Actions → Deploy to GitHub Pages → Run workflow** 选择 `main` 手动运行一次。
 
 站点地址由 `astro-paper.config.ts` 的 `site.url` 配置。博客部署在根路径，文章中的站内链接、图片和演示直接使用 `/posts/...`、`/images/...` 和 `/demos/...`。
 
-将改动提交并推送到 `master` 分支，GitHub Actions（`.github/workflows/deploy.yml`）会自动构建并部署到 GitHub Pages。
+将改动提交并推送到 `main` 分支，GitHub Actions（`.github/workflows/deploy.yml`）会自动构建并部署到 GitHub Pages。
 
 ```bash
 git add src/content/posts/
 git commit -m "docs: update posts"
-git push origin master
+git push origin main
 ```
