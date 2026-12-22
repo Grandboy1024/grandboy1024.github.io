@@ -133,7 +133,7 @@ const ogImage = ogImageUrl
     }
     <h1
       style={{ viewTransitionName: toTransitionName(post.id) }}
-      class="text-accent inline-block text-2xl font-bold sm:text-3xl"
+      class="text-accent inline-block text-[1.75rem] leading-snug font-extrabold wrap-anywhere sm:text-[2rem]"
     >
       {title}
     </h1>
@@ -253,7 +253,9 @@ const ogImage = ogImageUrl
       span.ariaHidden = "true";
       span.innerText = "#";
       link.appendChild(span);
-      heading.appendChild(link);
+      (heading.querySelector(":scope > .heading-text") ?? heading).appendChild(
+        link
+      );
     }
   }
   addHeadingLinks();

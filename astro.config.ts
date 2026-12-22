@@ -17,6 +17,7 @@ import {
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
 import { rehypeBasePath } from "./src/utils/rehypeBasePath";
+import { rehypeHeadingNumbers } from "./src/utils/rehypeHeadingNumbers";
 import { remarkWordCount } from "./src/utils/remarkWordCount";
 import {
   inlineTocDeprecation,
@@ -55,6 +56,7 @@ export default defineConfig({
         [rehypeBasePath, { base }],
         rehypeHeadingIds,
         rehypeInlineToc,
+        rehypeHeadingNumbers,
         rehypeCallouts,
         rehypeTableWrapper,
       ],
