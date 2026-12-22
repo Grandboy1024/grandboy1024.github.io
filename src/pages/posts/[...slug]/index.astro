@@ -1,5 +1,7 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { getSeriesId } from "@/utils/postSeries";
 import PostLayout from "@/layouts/PostLayout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
@@ -23,30 +25,30 @@ export async function getStaticPaths() {
   const posts = await getCollection("posts");
   const sortedPosts = getSortedPosts(posts);
 
-  return sortedPosts.map((post, index) => ({
-    params: { slug: getPostSlug(post.id, post.filePath) },
-    props: {
-      post,
-      // sortedPosts is newest-first, so "older" (prev) is a higher index
-      // and "newer" (next) is a lower index.
-      prevPost:
-        index < sortedPosts.length - 1
-          ? {
-              id: sortedPosts[index + 1].id,
-              title: sortedPosts[index + 1].data.title,
-              filePath: sortedPosts[index + 1].filePath,
-            }
-          : null,
-      nextPost:
-        index > 0
-          ? {
-              id: sortedPosts[index - 1].id,
-              title: sortedPosts[index - 1].data.title,
-              filePath: sortedPosts[index - 1].filePath,
-            }
-          : null,
-    },
-  }));
+  return sortedPosts.map((post, index) => {
+    const adjacent = (other?: CollectionEntry<"posts">) => {
+      if (
+        !post.data.series ||
+        !other ||
+        getSeriesId(other) !== getSeriesId(post)
+      ) {
+        return null;
+      }
+      return {
+        id: other.id,
+        title: other.data.title,
+        filePath: other.filePath,
+      };
+    };
+    return {
+      params: { slug: getPostSlug(post.id, post.filePath) },
+      props: {
+        post,
+        prevPost: adjacent(sortedPosts[index - 1]),
+        nextPost: adjacent(sortedPosts[index + 1]),
+      },
+    };
+  });
 }
 
 type AdjacentPost = {
@@ -118,6 +120,17 @@ const ogImage = ogImageUrl
     class:list={["app-layout", { "mt-8": !config.features.showBackButton }]}
     data-pagefind-body
   >
+    {
+      post.data.series && (
+        <a
+          class="text-muted-foreground hover:text-accent mb-2 block w-fit text-sm underline decoration-dashed underline-offset-4"
+          data-pagefind-ignore
+          href={`${getRelativeLocaleUrl(locale, "series")}#${getSeriesId(post)}`}
+        >
+          {post.data.series}系列
+        </a>
+      )
+    }
     <h1
       style={{ viewTransitionName: toTransitionName(post.id) }}
       class="text-accent inline-block text-2xl font-bold sm:text-3xl"
@@ -180,9 +193,14 @@ const ogImage = ogImageUrl
 
     <PostEnd {post} />
 
-    <hr class="my-8 border-dashed" />
-
-    <AdjacentPostNav {prevPost} {nextPost} />
+    {
+      (prevPost || nextPost) && (
+        <Fragment>
+          <hr class="my-8 border-dashed" />
+          <AdjacentPostNav {prevPost} {nextPost} />
+        </Fragment>
+      )
+    }
   </main>
   <Footer />
 </PostLayout>

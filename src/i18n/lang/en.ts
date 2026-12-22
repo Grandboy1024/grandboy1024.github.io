@@ -4,6 +4,7 @@ export default {
   nav: {
     home: "Home",
     posts: "Posts",
+    series: "Series",
     tags: "Tags",
     about: "About",
     archives: "Archives",
@@ -33,6 +34,7 @@ export default {
   },
   postList: {
     sortBy: "Sort",
+    sortReading: "Reading Order",
     sortUpdatedDesc: "Latest Updated",
     sortUpdatedAsc: "Oldest Updated",
     sortPubDesc: "Newest Published",

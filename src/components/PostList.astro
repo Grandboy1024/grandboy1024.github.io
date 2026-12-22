@@ -46,6 +46,7 @@ const safePostsJson = JSON.stringify(serializedPosts).replace(/</g, "\\u003c");
           data-sort-select
           class="border-border bg-background text-foreground focus:border-accent rounded border px-2 py-1 text-sm focus:outline-none"
         >
+          <option value="reading">{t.postList.sortReading}</option>
           <option value="updated-desc">{t.postList.sortUpdatedDesc}</option>
           <option value="updated-asc">{t.postList.sortUpdatedAsc}</option>
           <option value="pub-desc">{t.postList.sortPubDesc}</option>
@@ -169,6 +170,7 @@ const safePostsJson = JSON.stringify(serializedPosts).replace(/</g, "\\u003c");
 
   const STORAGE_KEY = "post-list-prefs";
   const VALID_SORTS = new Set<PostSortOrder>([
+    "reading",
     "updated-desc",
     "updated-asc",
     "pub-desc",
@@ -188,7 +190,7 @@ const safePostsJson = JSON.stringify(serializedPosts).replace(/</g, "\\u003c");
 
   function loadPrefs(defaultPerPage: number): PostListPrefs {
     const fallback: PostListPrefs = {
-      sort: "updated-desc",
+      sort: "reading",
       perPage: defaultPerPage,
       infiniteScroll: false,
     };
@@ -229,6 +231,8 @@ const safePostsJson = JSON.stringify(serializedPosts).replace(/</g, "\\u003c");
   ): SerializedPost[] {
     const copy = [...posts];
     switch (order) {
+      case "reading":
+        return copy;
       case "updated-desc":
         return copy.sort((a, b) => b.updatedTimestamp - a.updatedTimestamp);
       case "updated-asc":
@@ -409,7 +413,7 @@ const safePostsJson = JSON.stringify(serializedPosts).replace(/</g, "\\u003c");
       staticPagination.classList.add("hidden");
 
       const isDefaultStatic =
-        prefs.sort === "updated-desc" &&
+        prefs.sort === "reading" &&
         prefs.perPage === defaultPerPage &&
         !prefs.infiniteScroll &&
         currentPage === initialPage;

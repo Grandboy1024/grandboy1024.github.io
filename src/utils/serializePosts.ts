@@ -12,6 +12,7 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 
 export type PostSortOrder =
+  | "reading"
   | "updated-desc"
   | "updated-asc"
   | "pub-desc"

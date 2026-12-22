@@ -15,14 +15,13 @@ function getPostPathSegments(filePath: string | undefined): string[] {
   );
 }
 
-function getIdSlug(id: string): string {
-  const postId = id.split("/");
-  return postId.length > 0 ? String(postId[postId.length - 1]) : id;
-}
-
 function getPostSlugPath(id: string, filePath: string | undefined): string {
   const pathSegments = getPostPathSegments(filePath);
-  const slug = getIdSlug(id);
+  // Strip only the file organizer prefix, preserving slugs like "2026-review".
+  const idSlug = id.split("/").pop() ?? id;
+  const slug = filePath?.match(/(?:^|\/)\d+\. [^/]+$/)
+    ? idSlug.replace(/^\d+-/, "")
+    : idSlug;
   return pathSegments.length > 0
     ? [...pathSegments, slug].join("/")
     : String(slug);

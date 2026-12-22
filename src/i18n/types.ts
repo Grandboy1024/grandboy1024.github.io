@@ -2,6 +2,7 @@ export interface UIStrings {
   nav: {
     home: string;
     posts: string;
+    series: string;
     tags: string;
     about: string;
     archives: string;
@@ -32,6 +33,7 @@ export interface UIStrings {
   };
   postList?: {
     sortBy: string;
+    sortReading: string;
     sortUpdatedDesc: string;
     sortUpdatedAsc: string;
     sortPubDesc: string;

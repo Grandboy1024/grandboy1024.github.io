@@ -6,7 +6,7 @@ import config from "@/config";
 
 export async function GET() {
   const posts = await getCollection("posts");
-  const sortedPosts = getSortedPosts(posts);
+  const sortedPosts = getSortedPosts(posts, "updated-desc");
 
   return rss({
     title: config.site.title,
