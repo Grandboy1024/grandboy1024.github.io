@@ -43,7 +43,7 @@ featured: false
 # 安装依赖（首次）
 pnpm install
 
-# 启动本地开发服务器预览（http://localhost:4321）
+# 启动本地开发服务器预览（http://localhost:4321/grandboy.github.io/）
 pnpm dev
 
 # 构建与类型检查
@@ -51,6 +51,12 @@ pnpm build
 ```
 
 ### 4. 发布上线
+
+博客部署在 [Grandboy1024/grandboy.github.io](https://github.com/Grandboy1024/grandboy.github.io) 的 GitHub Pages，默认地址为 [https://grandboy1024.github.io/grandboy.github.io/](https://grandboy1024.github.io/grandboy.github.io/)。
+
+首次部署时，在仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。如果之前已推送过代码，可在 **Actions → Deploy to GitHub Pages → Run workflow** 手动运行一次。
+
+站点地址由 `astro-paper.config.ts` 的 `site.url` 配置。Astro 会从中提取部署路径。文章中的站内链接、图片和演示仍可使用 `/posts/...`、`/images/...` 和 `/demos/...`，构建时会自动添加路径前缀。
 
 将改动提交并推送到 `main` 分支，GitHub Actions（`.github/workflows/deploy.yml`）会自动构建并部署到 GitHub Pages：
 

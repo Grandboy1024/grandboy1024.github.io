@@ -16,6 +16,7 @@ import {
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
+import { rehypeBasePath } from "./src/utils/rehypeBasePath";
 import { remarkWordCount } from "./src/utils/remarkWordCount";
 import {
   inlineTocDeprecation,
@@ -23,8 +24,12 @@ import {
 } from "./src/utils/rehypeInlineToc";
 import config from "./astro-paper.config";
 
+const site = new URL(config.site.url);
+const base = site.pathname.replace(/\/+$/, "") || "/";
+
 export default defineConfig({
-  site: config.site.url,
+  site: site.origin,
+  base,
   integrations: [
     mdx(),
     sitemap({
@@ -47,6 +52,7 @@ export default defineConfig({
     processor: unified({
       remarkPlugins: [remarkWordCount],
       rehypePlugins: [
+        [rehypeBasePath, { base }],
         rehypeHeadingIds,
         rehypeInlineToc,
         rehypeCallouts,
