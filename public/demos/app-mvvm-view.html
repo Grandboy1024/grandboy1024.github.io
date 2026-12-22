@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>山野笔记 · 登录交互演示</title>
+    <style>
+      :root {
+        --primary-action: #1d4ed8;
+        --button-radius: 12px;
+        --input-radius: 12px;
+        --page-inset: 24px;
+        color: #142744;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      p,
+      h1 {
+        margin: 0;
+      }
+      main {
+        max-width: calc(440px + 2 * var(--page-inset));
+        margin: auto;
+        background: white;
+        overflow: hidden;
+        border-radius: 24px;
+        box-shadow: inset 0 0 0 1px #dbe5f2;
+      }
+      header {
+        position: relative;
+        isolation: isolate;
+        background: linear-gradient(#e0efff, white);
+        padding: 28px var(--page-inset) 24px;
+      }
+      .hills {
+        position: absolute;
+        inset: 0 0 auto auto;
+        width: 65%;
+        height: 100%;
+        z-index: -1;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: #244474;
+      }
+      h1 {
+        margin-top: 24px;
+        font-size: 1.5rem;
+        line-height: 2rem;
+      }
+      section,
+      form {
+        padding: 0 var(--page-inset) 16px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+      }
+      label[for="password"] {
+        margin-top: 16px;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        border-radius: var(--input-radius);
+        box-shadow: inset 0 0 0 1px #99abc4;
+      }
+      .field:focus-within {
+        box-shadow: inset 0 0 0 2px var(--primary-action);
+      }
+      button,
+      input {
+        border: 0;
+        padding: 0;
+        background: none;
+        font: inherit;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        color: inherit;
+        padding: 14px 0;
+        outline: none;
+      }
+      input::placeholder {
+        color: #62728b;
+      }
+      button {
+        min-height: 48px;
+        min-width: 48px;
+        font-weight: 500;
+        cursor: pointer;
+        color: var(--primary-action);
+      }
+      button:focus-visible {
+        outline: 2px solid #112f5b;
+        outline-offset: 2px;
+      }
+      button:hover {
+        text-decoration: underline;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.68;
+        text-decoration: none;
+      }
+      #toggle {
+        display: grid;
+        place-items: center;
+        color: #485f7c;
+      }
+      #forgot {
+        display: block;
+        margin-left: auto;
+      }
+      .primary {
+        display: block;
+        margin: 8px 0;
+        width: 100%;
+        padding: 14px;
+        border-radius: var(--button-radius);
+        background: var(--primary-action);
+        color: white;
+      }
+      .primary:active {
+        background: #1e40af;
+      }
+      .secondary,
+      footer {
+        text-align: center;
+        color: #52647e;
+      }
+      #feedback {
+        color: #146349;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+      }
+      #feedback.error {
+        color: #b42318;
+      }
+      #feedback:not(:empty) {
+        margin: 4px 0 16px;
+      }
+      section .primary {
+        margin-top: 24px;
+      }
+      footer {
+        padding: 12px;
+        background: #eff5fc;
+        font-size: 0.8125rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg
+          class="hills"
+          viewBox="0 0 260 140"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="mist" x2="0" y2="1">
+              <stop stop-color="white" stop-opacity="0" />
+              <stop offset="1" stop-color="white" />
+            </linearGradient>
+          </defs>
+          <circle cx="178" cy="51" r="23" fill="#ffca81" />
+          <path
+            fill="#bfd9f8"
+            d="M0 115 62 76 80 82 111 58 130 69 157 55 193 78 260 36V140H0Z"
+          />
+          <path
+            fill="#85b5ed"
+            d="m0 113 51-15 46 7 31-19 17-1 43-25 14 5 35-27 23 15v87H0Z"
+          />
+          <path fill="#477ad2" d="m30 140 45-16 83-17 48-27 16 2 38-22v80Z" />
+          <path fill="#204f9b" d="m98 140 65-19 27-3 70-25v47Z" />
+          <path fill="url(#mist)" d="M0 55h260v85H0Z" />
+          <path
+            d="M93 37q6 0 9 4 1-5 8-7m6-9q4 0 6 3 1-4 6-5"
+            fill="none"
+            stroke="#486e9f"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+        <div class="brand">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+            <rect width="28" height="28" rx="9" fill="#1d4ed8" />
+            <path
+              d="m5 19 6-10 4 7 3-5 5 8"
+              fill="none"
+              stroke="white"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+          山野笔记
+        </div>
+        <h1 tabindex="-1">登录</h1>
+      </header>
+      <form autocomplete="off">
+        <label for="account">账号</label>
+        <div class="field">
+          <input
+            id="account"
+            value="demo"
+            placeholder="请输入账号"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="next"
+            required
+          />
+        </div>
+        <label for="password">密码</label>
+        <div class="field">
+          <input
+            id="password"
+            type="password"
+            value="wrong"
+            placeholder="请输入密码"
+            enterkeyhint="done"
+            autocomplete="off"
+            required
+          />
+          <button id="toggle" type="button" aria-label="显示密码">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <path d="M2 12Q12-4 22 12 12 28 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              <path id="slash" d="M3 3 21 21" visibility="hidden" />
+            </svg>
+          </button>
+        </div>
+        <button id="forgot" type="button">忘记密码？</button>
+        <p id="feedback" role="status"></p>
+        <button id="submit" class="primary" type="submit">登录</button>
+        <div class="secondary">
+          还没有账号？<button id="register" type="button">注册</button>
+        </div>
+      </form>
+      <section hidden>
+        <p id="detail"></p>
+        <button class="primary" id="confirm"></button>
+        <div class="secondary"><button id="cancel">取消</button></div>
+      </section>
+      <footer>本地演示 · 请勿输入真实账号或密码</footer>
+    </main>
+    <script>
+      const byId = id => document.getElementById(id);
+      const form = document.querySelector("form");
+      const page = document.querySelector("section");
+      const title = document.querySelector("h1");
+      const account = byId("account");
+      const password = byId("password");
+      const feedback = byId("feedback");
+      let busy = false;
+
+      function reveal(visible) {
+        password.type = visible ? "text" : "password";
+        byId("toggle").ariaLabel = visible ? "隐藏密码" : "显示密码";
+        byId("slash").setAttribute(
+          "visibility",
+          visible ? "visible" : "hidden"
+        );
+      }
+      byId("toggle").onclick = () => reveal(password.type === "password");
+      account.onkeydown = event => {
+        if (event.key === "Enter" && !event.isComposing) {
+          event.preventDefault();
+          password.focus();
+        }
+      };
+
+      function render(loading, message = "", error = false) {
+        busy = loading;
+        for (const control of form.elements) control.disabled = busy;
+        byId("submit").textContent = busy ? "登录中…" : "登录";
+        feedback.classList.toggle("error", error);
+        feedback.textContent = message;
+      }
+
+      function openPage(heading, detail, action, onConfirm, origin) {
+        reveal(false);
+        title.textContent = heading;
+        byId("detail").textContent = detail;
+        byId("confirm").textContent = action;
+        byId("cancel").hidden = !origin;
+        form.hidden = true;
+        page.hidden = false;
+        title.focus({ preventScroll: true });
+
+        function close() {
+          page.hidden = true;
+          form.hidden = false;
+          title.textContent = "登录";
+        }
+        byId("cancel").onclick = () => {
+          close();
+          origin.focus();
+        };
+        byId("confirm").onclick = () => {
+          close();
+          onConfirm();
+        };
+      }
+
+      function useDemoAccount(message) {
+        account.value = "demo";
+        password.value = "";
+        render(false, message);
+        password.focus();
+      }
+      byId("forgot").onclick = event =>
+        openPage(
+          "找回密码",
+          "本例跳过身份验证，模拟为示例账号 demo 重置密码。新密码为 mvvm。",
+          "模拟重置成功",
+          () => useDemoAccount("密码已重置，请使用新密码登录"),
+          event.currentTarget
+        );
+      byId("register").onclick = event =>
+        openPage(
+          "注册",
+          "本例仅演示注册成功后如何返回登录页，使用示例账号 demo，密码为 mvvm。",
+          "模拟注册成功",
+          () => useDemoAccount("注册成功，请登录"),
+          event.currentTarget
+        );
+
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (busy) return;
+        const user = account.value;
+        const accepted = user === "demo" && password.value === "mvvm";
+        render(true);
+        await new Promise(resolve => setTimeout(resolve, 600));
+        if (!accepted) {
+          const offline = user === "offline";
+          render(
+            false,
+            offline ? "服务暂不可用，请稍后重试" : "账号或密码错误",
+            true
+          );
+          (offline ? account : password).focus();
+          return;
+        }
+        form.reset();
+        render(false);
+        openPage("你好，小明", "登录成功。", "重新体验", () => account.focus());
+      };
+    </script>
+  </body>
+</html>

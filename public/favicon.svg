@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 128 128">
+  <style>
+    .bg { fill: #0F172A; }
+    .fg { stroke: #F8FAFC; }
+    .accent { fill: #38BDF8; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #F8FAFC; }
+      .fg { stroke: #0F172A; }
+      .accent { fill: #0284C7; }
+    }
+  </style>
+  <!-- Rounded squircle badge -->
+  <rect class="bg" x="8" y="8" width="112" height="112" rx="28" />
+  <!-- Geometric "G" outer arc + crossbar -->
+  <path
+    class="fg"
+    d="M85.2 42.8A30 30 0 1 0 94 64H64"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Geometric "B" lower bowl integrated with G's crossbar -->
+  <path
+    class="fg"
+    d="M64 64h16a11 11 0 0 1 0 22H64V64Z"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Accent spark / node dot -->
+  <circle class="accent" cx="88" cy="40" r="6.5" />
+</svg>

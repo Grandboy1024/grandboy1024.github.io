@@ -1,0 +1,274 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "设备改名联调示例",
+    "version": "1.0.0",
+    "description": "仅演示资源、强版本标签与并发条件。公共认证、请求签名、摘要、客户端标识与其他错误按项目 RESTful API 规范执行。示例中的版本值仅用于测试。"
+  },
+  "paths": {
+    "/api/v1/devices/{deviceId}": {
+      "parameters": [
+        {
+          "name": "deviceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "device-001"
+        }
+      ],
+      "get": {
+        "operationId": "getDevice",
+        "summary": "读取设备和编辑基准",
+        "responses": {
+          "200": {
+            "description": "返回当前设备。",
+            "headers": {
+              "ETag": {
+                "description": "当前资源的强版本标签，保留双引号。",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"device-001-v7\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                },
+                "example": {
+                  "id": "device-001",
+                  "deviceName": "客厅灯"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "没有操作权限。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "没有操作权限。"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "设备不存在。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEVICE_NOT_FOUND",
+                  "message": "设备不存在。"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "renameDevice",
+        "summary": "按打开编辑器时的版本修改设备名称",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "原样提交单条资源的强 ETag。",
+            "schema": {
+              "type": "string"
+            },
+            "example": "\"device-001-v7\""
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDeviceRequest"
+              },
+              "example": {
+                "deviceName": "书房灯"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "保存成功，返回新资源和新版本。",
+            "headers": {
+              "ETag": {
+                "description": "当前资源的强版本标签，保留双引号。",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"device-001-v8\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                },
+                "example": {
+                  "id": "device-001",
+                  "deviceName": "书房灯"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "没有操作权限。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "没有操作权限。"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "设备不存在。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEVICE_NOT_FOUND",
+                  "message": "设备不存在。"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "设备信息已更新，请核对最新名称后再保存。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEVICE_VERSION_CONFLICT",
+                  "message": "设备信息已更新，请核对最新名称后再保存。",
+                  "details": [
+                    {
+                      "target": "If-Match",
+                      "reason": "VERSION_MISMATCH"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请输入设备名称。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_DEVICE_NAME",
+                  "message": "请输入设备名称。"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "请先读取设备版本。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "PRECONDITION_REQUIRED",
+                  "message": "请先读取设备版本。",
+                  "details": [
+                    {
+                      "target": "If-Match",
+                      "reason": "REQUIRED"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Device": {
+        "type": "object",
+        "required": ["id", "deviceName"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "deviceName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "RenameDeviceRequest": {
+        "type": "object",
+        "required": ["deviceName"],
+        "properties": {
+          "deviceName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["target", "reason"],
+              "properties": {
+                "target": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

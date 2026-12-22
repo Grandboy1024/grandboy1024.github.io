@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>两端同时修改设备名称 · 联调演示</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f3f6fa;
+        --ink: #19283a;
+        --muted: #52647a;
+        --line: #d6dee9;
+        --paper: white;
+        --brand: #1759be;
+        --warn: #92400e;
+        --notice: #fff4dc;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111923;
+          --ink: #f1f6fc;
+          --muted: #afc1d6;
+          --line: #39495e;
+          --paper: #1a2534;
+          --brand: #91baff;
+          --warn: #ffce8a;
+          --notice: #453320;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 940px;
+        margin: auto;
+        padding: 36px 20px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.5rem, 4vw, 2.1rem);
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 1.1rem;
+      }
+      p,
+      small,
+      label,
+      li {
+        color: var(--muted);
+      }
+      header p {
+        margin: 8px 0 22px;
+      }
+      button,
+      input {
+        font: inherit;
+        border: 1px solid var(--line);
+        color: inherit;
+        background: var(--paper);
+        border-radius: 8px;
+        padding: 8px 14px;
+      }
+      button {
+        cursor: pointer;
+        font-size: 0.94rem;
+        font-weight: 600;
+        min-height: 44px;
+      }
+      button:hover {
+        border-color: var(--brand);
+      }
+      :focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 2px;
+      }
+      button.primary {
+        color: white;
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      button.primary:hover {
+        filter: brightness(1.12);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .row,
+      .actions,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .row,
+      footer {
+        justify-content: space-between;
+      }
+      .server,
+      form,
+      section {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        background: var(--paper);
+      }
+      .server {
+        background: #162d45;
+        color: #fff;
+        gap: 16px;
+        border: 0;
+      }
+      .server small {
+        color: #c9dbea;
+      }
+      .server strong {
+        font-size: 1.45rem;
+        overflow-wrap: anywhere;
+      }
+      .server button {
+        background: transparent;
+        border-color: #829cb2;
+      }
+      .server code {
+        color: #90e7d2;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin: 16px 0;
+      }
+      form {
+        min-width: 0;
+        border-top: 4px solid var(--accent);
+        --accent: #205dc0;
+      }
+      form + form {
+        --accent: #087562;
+      }
+      code,
+      li {
+        font:
+          0.89rem/1.6 ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      .version {
+        border: 1px solid var(--line);
+        padding: 1px 8px;
+        border-radius: 7px;
+      }
+      label {
+        display: block;
+        font-size: 0.91rem;
+        margin: 12px 0;
+      }
+      input[type="text"] {
+        width: 100%;
+        display: block;
+        margin-top: 4px;
+        padding: 10px 12px;
+        color: var(--ink);
+        font-size: 1.04rem;
+      }
+      input[type="checkbox"] {
+        margin: 0 6px 0 0;
+        vertical-align: middle;
+      }
+      .result {
+        margin-top: 12px;
+        overflow-wrap: anywhere;
+        font-size: 0.94rem;
+      }
+      .review {
+        color: var(--warn);
+        background: var(--notice);
+        padding: 12px;
+        border-radius: 10px;
+      }
+      ol {
+        padding: 0;
+        max-height: 210px;
+        overflow: auto;
+        list-style: none;
+        margin: 12px 0 0;
+      }
+      li {
+        border-top: 1px solid var(--line);
+        padding: 9px 0;
+      }
+      a {
+        color: var(--brand);
+      }
+      footer {
+        margin-top: 20px;
+        font-size: 0.9rem;
+      }
+      @media (max-width: 660px) {
+        main {
+          padding: 18px 12px;
+        }
+        .pair {
+          grid-template-columns: 1fr;
+        }
+        .server,
+        form,
+        section {
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>两端同时修改设备名称</h1>
+        <p>
+          先在 Web 保存「书房灯」，再在 App
+          保存「卧室灯」。观察编辑基准、服务器版本和草稿各自发生了什么变化。
+        </p>
+      </header>
+      <div class="server row">
+        <div aria-live="polite">
+          <small>服务器记录 · device-001</small><br /><strong id="name"></strong
+          ><br /><code id="etag"></code>
+        </div>
+        <button type="button" id="reset">重置演示</button>
+      </div>
+      <div class="pair" id="panels"></div>
+      <template id="editor">
+        <form>
+          <div class="row">
+            <h2></h2>
+            <code class="version"></code>
+          </div>
+          <label
+            >名称草稿<input
+              name="draft"
+              type="text"
+              required
+              pattern=".*\S.*"
+              autocomplete="off"
+          /></label>
+          <label
+            ><input type="checkbox" name="omit" />本次不发送
+            If-Match，模拟缺少版本</label
+          >
+          <div class="actions">
+            <button type="submit" class="primary">保存修改</button>
+            <button type="button" class="reload">放弃草稿并重读</button>
+          </div>
+          <p class="result" role="status"></p>
+        </form>
+      </template>
+      <section>
+        <div class="row">
+          <h2>请求记录</h2>
+          <small>最新操作在前</small>
+        </div>
+        <ol id="history" aria-label="请求记录" tabindex="0"></ol>
+      </section>
+      <footer>
+        <span>仅在当前页面模拟，刷新后重置。不会连接实际设备。</span
+        ><a href="./openapi.json" download>下载 OpenAPI 示例</a>
+      </footer>
+    </main>
+    <script>
+      const byId = id => document.getElementById(id);
+      const tag = version => '"device-001-v' + version + '"';
+      let server;
+      function writeLog(text) {
+        const item = document.createElement("li");
+        item.textContent = text;
+        const log = byId("history");
+        log.prepend(item);
+        log.scrollTop = 0;
+      }
+      function showServer() {
+        byId("name").textContent = server.name;
+        byId("etag").textContent = "ETag " + tag(server.version);
+      }
+      function patch(expected, name) {
+        if (expected === null) return [428, "PRECONDITION_REQUIRED"];
+        if (expected !== tag(server.version))
+          return [412, "DEVICE_VERSION_CONFLICT"];
+        server = { name, version: server.version + 1 };
+        return [200, tag(server.version)];
+      }
+      function createEditor(actor, initialDraft) {
+        const form = byId("editor").content.firstElementChild.cloneNode(true);
+        const { draft, omit } = form.elements;
+        const submit = form.querySelector(".primary");
+        const result = form.querySelector(".result");
+        const version = form.querySelector(".version");
+        form.querySelector("h2").textContent = actor;
+        let base = server.version;
+        let reviewed = null;
+        function sync(message) {
+          base = server.version;
+          reviewed = null;
+          version.textContent = "编辑基准 v" + base;
+          result.textContent = message;
+          result.classList.remove("review");
+          submit.textContent = "保存修改";
+          omit.checked = false;
+        }
+        function read() {
+          writeLog(
+            actor +
+              " · GET → 200 · " +
+              tag(server.version) +
+              " · " +
+              server.name
+          );
+        }
+        form.querySelector(".reload").onclick = () => {
+          read();
+          draft.value = server.name;
+          sync("已读取当前名称。可以重新编辑。");
+        };
+        form.onsubmit = event => {
+          event.preventDefault();
+          const expected = omit.checked ? null : tag(reviewed ?? base);
+          const [status, detail] = patch(expected, draft.value);
+          writeLog(
+            actor +
+              " · PATCH · " +
+              (expected ? "If-Match " + expected : "缺少 If-Match") +
+              " → " +
+              status +
+              " " +
+              detail
+          );
+          omit.checked = false;
+          if (status === 200) {
+            showServer();
+            sync("保存成功，已更新至 v" + server.version + "。");
+            return;
+          }
+          read();
+          reviewed = server.version;
+          result.classList.add("review");
+          result.textContent =
+            (status === 412 ? "412 版本冲突。" : "428 缺少版本。") +
+            "重新读取时，v" +
+            reviewed +
+            " 的名称为「" +
+            server.name +
+            "」。已保留你的草稿，请核对后决定是否提交。";
+          submit.textContent = "确认以 v" + reviewed + " 再提交";
+        };
+        byId("panels").append(form);
+        read();
+        draft.value = initialDraft;
+        sync("已读取「" + server.name + "」，草稿尚未提交。");
+      }
+      function reset() {
+        server = { name: "客厅灯", version: 7 };
+        byId("panels").replaceChildren();
+        byId("history").replaceChildren();
+        showServer();
+        createEditor("Web · A", "书房灯");
+        createEditor("App · B", "卧室灯");
+      }
+      byId("reset").onclick = reset;
+      reset();
+    </script>
+  </body>
+</html>

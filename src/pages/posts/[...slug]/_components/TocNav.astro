@@ -1,0 +1,38 @@
+---
+import type { MarkdownHeading } from "astro";
+import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
+import { useTranslations } from "@/i18n";
+import { buildTocTree } from "@/utils/buildTocTree";
+import TocList from "./TocList.astro";
+
+type Props = { headings: MarkdownHeading[]; id: string };
+
+const { headings, id } = Astro.props;
+const { post } = useTranslations(Astro.currentLocale);
+const items = buildTocTree(headings);
+---
+
+<nav aria-labelledby={`${id}-label`} data-toc-nav>
+  <div class="toc-header">
+    <h2 id={`${id}-label`} class="toc-label">{post.tableOfContents}</h2>
+    {
+      items.some(item => item.children.length) && (
+        <button
+          type="button"
+          data-toc-all
+          data-expand={post.expandAll}
+          data-collapse={post.collapseAll}
+          aria-controls={`${id}-list`}
+          hidden
+        >
+          {post.collapseAll}
+        </button>
+      )
+    }
+  </div>
+  <TocList {items} id={`${id}-list`} />
+  <button type="button" class="toc-back-to-top" data-back-to-top>
+    <IconArrowNarrowUp class="size-4" aria-hidden="true" />
+    {post.backToTop}
+  </button>
+</nav>

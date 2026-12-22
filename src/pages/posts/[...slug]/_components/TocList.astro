@@ -1,0 +1,35 @@
+---
+import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
+import { tplStr, useTranslations } from "@/i18n";
+import type { TocItem } from "@/utils/buildTocTree";
+
+type Props = { items: TocItem[]; id: string };
+
+const { items, id } = Astro.props;
+const { post } = useTranslations(Astro.currentLocale);
+---
+
+<ol {id}>
+  {
+    items.map((item, index) => (
+      <li>
+        {item.children.length > 0 && (
+          <button
+            type="button"
+            data-toc-toggle={item.slug}
+            aria-expanded="true"
+            aria-controls={`${id}-${index}`}
+            aria-label={tplStr(post.toggleSubsections, { title: item.text })}
+            hidden
+          >
+            <IconChevronLeft class="size-4" aria-hidden="true" />
+          </button>
+        )}
+        <a href={`#${item.slug}`}>{item.text}</a>
+        {item.children.length > 0 && (
+          <Astro.self items={item.children} id={`${id}-${index}`} />
+        )}
+      </li>
+    ))
+  }
+</ol>

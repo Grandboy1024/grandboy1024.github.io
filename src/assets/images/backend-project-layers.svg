@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="360" viewBox="0 0 520 360" role="img" aria-labelledby="title">
+  <title id="title">FastAPI 后端项目的四个逻辑层与六个源码目录</title>
+  <style>
+    text { text-anchor: middle; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 21px; font-weight: 600 }
+    .dir { font-family: Menlo, Consolas, monospace; font-size: 18px; font-weight: 400 }
+    @media (prefers-color-scheme: dark) {
+      .app { fill: #dbeafe } .app rect { fill: #172e53; stroke: #3765a5 }
+      .business { fill: #ede9fe } .business rect { fill: #352859; stroke: #7252b0 }
+      .shared { fill: #ccfbf1 } .shared rect { fill: #103d3b; stroke: #288477 }
+      .base { fill: #fef3c7 } .base rect { fill: #482d18; stroke: #a36125 }
+    }
+  </style>
+  <g class="app" fill="#1e3a8a">
+    <rect x="8" y="7" width="504" height="79" rx="12" fill="#e5efff" stroke="#96bdf9"/>
+    <text x="260" y="40">应用层</text>
+    <text class="dir" x="260" y="68">bootstrap</text>
+  </g>
+  <g class="business" fill="#50258c">
+    <rect x="8" y="96" width="504" height="79" rx="12" fill="#f0eaff" stroke="#bea7f7"/>
+    <text x="260" y="129">业务层</text>
+    <text class="dir" x="260" y="157">domains</text>
+  </g>
+  <g class="shared" fill="#115e59">
+    <rect x="8" y="185" width="504" height="79" rx="12" fill="#dcf7f0" stroke="#75cbbb"/>
+    <text x="260" y="218">共享能力层</text>
+    <text class="dir" x="260" y="246">api · integrations · tasks</text>
+  </g>
+  <g class="base" fill="#78350f">
+    <rect x="8" y="274" width="504" height="79" rx="12" fill="#fff1d6" stroke="#edbc69"/>
+    <text x="260" y="307">基础设施层</text>
+    <text class="dir" x="260" y="335">infrastructure</text>
+  </g>
+</svg>

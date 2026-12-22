@@ -1,0 +1,521 @@
+---
+import type { Page } from "astro";
+import type { CollectionEntry } from "astro:content";
+import IconCalendar from "@/assets/icons/IconCalendar.svg";
+import IconArrowLeft from "@/assets/icons/IconArrowLeft.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import Card from "./Card.astro";
+import Pagination from "./Pagination.astro";
+import { serializePosts } from "@/utils/serializePosts";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+type Props = {
+  page: Page<CollectionEntry<"posts">>;
+  allPosts: CollectionEntry<"posts">[];
+};
+
+const { page, allPosts } = Astro.props;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const defaultPerPage = config.posts.perPage;
+const perPageOptions = Array.from(
+  new Set([10, 20, 50, 100, defaultPerPage])
+).sort((a, b) => a - b);
+
+const serializedPosts = await serializePosts(allPosts, locale);
+const safePostsJson = JSON.stringify(serializedPosts).replace(/</g, "\\u003c");
+---
+
+<div
+  data-post-list-root
+  data-default-per-page={String(defaultPerPage)}
+  data-initial-page={String(page.currentPage)}
+  data-showing-tpl={t.postList.showingCount}
+  data-all-loaded-tpl={t.postList.allLoaded}
+>
+  <div
+    class="border-border mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-4 text-sm"
+  >
+    <div class="flex flex-wrap items-center gap-4">
+      <label class="flex items-center gap-2">
+        <span class="text-muted-foreground">{t.postList.sortBy}:</span>
+        <select
+          data-sort-select
+          class="border-border bg-background text-foreground focus:border-accent rounded border px-2 py-1 text-sm focus:outline-none"
+        >
+          <option value="updated-desc">{t.postList.sortUpdatedDesc}</option>
+          <option value="updated-asc">{t.postList.sortUpdatedAsc}</option>
+          <option value="pub-desc">{t.postList.sortPubDesc}</option>
+          <option value="pub-asc">{t.postList.sortPubAsc}</option>
+          <option value="title-asc">{t.postList.sortTitleAsc}</option>
+          <option value="title-desc">{t.postList.sortTitleDesc}</option>
+        </select>
+      </label>
+
+      <label class="flex items-center gap-2">
+        <span class="text-muted-foreground">{t.postList.perPage}:</span>
+        <select
+          data-per-page-select
+          class="border-border bg-background text-foreground focus:border-accent rounded border px-2 py-1 text-sm focus:outline-none"
+        >
+          {
+            perPageOptions.map(count => (
+              <option value={String(count)} selected={count === defaultPerPage}>
+                {count}
+              </option>
+            ))
+          }
+          <option value="all">{t.postList.allPostsOption}</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="inline-flex cursor-pointer items-center gap-2 select-none">
+      <input
+        type="checkbox"
+        data-infinite-toggle
+        class="accent-accent size-4 cursor-pointer rounded"
+      />
+      <span>{t.postList.infiniteScroll}</span>
+    </label>
+  </div>
+
+  <ul data-post-list>
+    {page.data.map(data => <Card {...data} />)}
+  </ul>
+
+  <template data-post-card-template>
+    <li class="my-6">
+      <a
+        href=""
+        class="text-accent inline-block text-lg font-medium decoration-dashed underline-offset-4 hover:underline focus-visible:no-underline focus-visible:underline-offset-0"
+      >
+        <h2></h2>
+      </a>
+      <div class="text-muted-foreground flex flex-wrap items-center gap-x-2">
+        <IconCalendar class="inline-block size-6 min-w-5.5 scale-90" />
+        <span data-updated-label class="hidden text-sm">
+          {t.post.updatedAt}:
+        </span>
+        <time class="text-sm" datetime=""></time>
+        <span class="text-sm whitespace-nowrap"
+          >· <span data-word-count></span></span
+        >
+      </div>
+      <p></p>
+    </li>
+  </template>
+
+  <div data-static-pagination>
+    <Pagination {page} />
+  </div>
+
+  <nav
+    data-client-pagination
+    class="mt-8 mb-8 hidden items-center justify-center gap-4"
+    role="navigation"
+    aria-label="Pagination Navigation"
+  >
+    <button
+      type="button"
+      data-prev-page
+      class="group hover:text-accent inline-flex items-center gap-1 select-none disabled:pointer-events-none disabled:opacity-50"
+      aria-label={t.a11y.goToPreviousPage}
+    >
+      <IconArrowLeft class="inline-block rtl:rotate-180" />
+      {t.pagination.prev}
+    </button>
+    <span data-page-indicator>1 / 1</span>
+    <button
+      type="button"
+      data-next-page
+      class="group hover:text-accent inline-flex items-center gap-1 select-none disabled:pointer-events-none disabled:opacity-50"
+      aria-label={t.a11y.goToNextPage}
+    >
+      {t.pagination.next}
+      <IconArrowRight class="inline-block rtl:rotate-180" />
+    </button>
+  </nav>
+
+  <div
+    data-infinite-controls
+    class="mt-8 mb-8 hidden flex-col items-center gap-3"
+  >
+    <p data-infinite-status class="text-muted-foreground text-sm"></p>
+    <button
+      type="button"
+      data-load-more-btn
+      class="border-border hover:border-accent hover:text-accent hidden rounded border px-4 py-1.5 text-sm transition-colors"
+    >
+      {t.postList.loadMore}
+    </button>
+    <div data-infinite-sentinel class="h-1 w-full" aria-hidden="true"></div>
+  </div>
+
+  <script type="application/json" data-posts-json set:html={safePostsJson} />
+</div>
+
+<script>
+  import type { PostSortOrder, SerializedPost } from "@/utils/serializePosts";
+
+  interface PostListPrefs {
+    sort: PostSortOrder;
+    perPage: number | "all";
+    infiniteScroll: boolean;
+  }
+
+  const STORAGE_KEY = "post-list-prefs";
+  const VALID_SORTS = new Set<PostSortOrder>([
+    "updated-desc",
+    "updated-asc",
+    "pub-desc",
+    "pub-asc",
+    "title-asc",
+    "title-desc",
+  ]);
+
+  let activeObserver: IntersectionObserver | null = null;
+
+  function cleanupObserver() {
+    if (activeObserver) {
+      activeObserver.disconnect();
+      activeObserver = null;
+    }
+  }
+
+  function loadPrefs(defaultPerPage: number): PostListPrefs {
+    const fallback: PostListPrefs = {
+      sort: "updated-desc",
+      perPage: defaultPerPage,
+      infiniteScroll: false,
+    };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw) as Partial<PostListPrefs>;
+      const sort =
+        parsed.sort && VALID_SORTS.has(parsed.sort)
+          ? parsed.sort
+          : fallback.sort;
+      const perPage =
+        parsed.perPage === "all" ||
+        (typeof parsed.perPage === "number" && parsed.perPage > 0)
+          ? parsed.perPage
+          : fallback.perPage;
+      const infiniteScroll =
+        typeof parsed.infiniteScroll === "boolean"
+          ? parsed.infiniteScroll
+          : fallback.infiniteScroll;
+      return { sort, perPage, infiniteScroll };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function savePrefs(prefs: PostListPrefs) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    } catch {
+      // Ignore storage errors (e.g. private browsing quota)
+    }
+  }
+
+  function sortPosts(
+    posts: SerializedPost[],
+    order: PostSortOrder
+  ): SerializedPost[] {
+    const copy = [...posts];
+    switch (order) {
+      case "updated-desc":
+        return copy.sort((a, b) => b.updatedTimestamp - a.updatedTimestamp);
+      case "updated-asc":
+        return copy.sort((a, b) => a.updatedTimestamp - b.updatedTimestamp);
+      case "pub-desc":
+        return copy.sort((a, b) => b.pubTimestamp - a.pubTimestamp);
+      case "pub-asc":
+        return copy.sort((a, b) => a.pubTimestamp - b.pubTimestamp);
+      case "title-asc":
+        return copy.sort((a, b) => a.title.localeCompare(b.title));
+      case "title-desc":
+        return copy.sort((a, b) => b.title.localeCompare(a.title));
+    }
+  }
+
+  function formatTemplate(
+    tpl: string,
+    vars: Record<string, string | number>
+  ): string {
+    return tpl.replace(/\{\{(\w+)\}\}/g, (_, k: string) =>
+      vars[k] !== undefined ? String(vars[k]) : ""
+    );
+  }
+
+  function createCardElement(
+    template: HTMLTemplateElement,
+    post: SerializedPost
+  ): HTMLElement {
+    const fragment = template.content.cloneNode(true) as DocumentFragment;
+    const li = fragment.firstElementChild as HTMLElement;
+    const link = li.querySelector("a")!;
+    const heading = li.querySelector("h2")!;
+    const updatedLabel = li.querySelector<HTMLElement>("[data-updated-label]")!;
+    const time = li.querySelector("time")!;
+    const desc = li.querySelector("p")!;
+
+    link.href = post.url;
+    heading.textContent = post.title;
+    if (post.transitionName) {
+      heading.style.viewTransitionName = post.transitionName;
+    }
+    updatedLabel.classList.toggle("hidden", !post.isModified);
+    time.dateTime = post.datetimeIso;
+    time.textContent = post.formattedDate;
+    li.querySelector("[data-word-count]")!.textContent = post.wordCount;
+    desc.textContent = post.description;
+
+    return li;
+  }
+
+  function initPostList() {
+    cleanupObserver();
+
+    const root = document.querySelector<HTMLElement>("[data-post-list-root]");
+    if (!root) return;
+
+    const jsonEl = root.querySelector<HTMLScriptElement>("[data-posts-json]");
+    const listEl = root.querySelector<HTMLUListElement>("[data-post-list]");
+    const template = root.querySelector<HTMLTemplateElement>(
+      "[data-post-card-template]"
+    );
+    const sortSelect =
+      root.querySelector<HTMLSelectElement>("[data-sort-select]");
+    const perPageSelect = root.querySelector<HTMLSelectElement>(
+      "[data-per-page-select]"
+    );
+    const infiniteToggle = root.querySelector<HTMLInputElement>(
+      "[data-infinite-toggle]"
+    );
+    const staticPagination = root.querySelector<HTMLElement>(
+      "[data-static-pagination]"
+    );
+    const clientPagination = root.querySelector<HTMLElement>(
+      "[data-client-pagination]"
+    );
+    const prevBtn = root.querySelector<HTMLButtonElement>("[data-prev-page]");
+    const nextBtn = root.querySelector<HTMLButtonElement>("[data-next-page]");
+    const pageIndicator = root.querySelector<HTMLElement>(
+      "[data-page-indicator]"
+    );
+    const infiniteControls = root.querySelector<HTMLElement>(
+      "[data-infinite-controls]"
+    );
+    const infiniteStatus = root.querySelector<HTMLElement>(
+      "[data-infinite-status]"
+    );
+    const loadMoreBtn = root.querySelector<HTMLButtonElement>(
+      "[data-load-more-btn]"
+    );
+    const sentinel = root.querySelector<HTMLElement>(
+      "[data-infinite-sentinel]"
+    );
+
+    if (
+      !jsonEl ||
+      !listEl ||
+      !template ||
+      !sortSelect ||
+      !perPageSelect ||
+      !infiniteToggle ||
+      !staticPagination ||
+      !clientPagination ||
+      !prevBtn ||
+      !nextBtn ||
+      !pageIndicator ||
+      !infiniteControls ||
+      !infiniteStatus ||
+      !loadMoreBtn ||
+      !sentinel
+    ) {
+      return;
+    }
+
+    const allPosts: SerializedPost[] = JSON.parse(jsonEl.textContent || "[]");
+    const defaultPerPage = Number(root.dataset.defaultPerPage || "50");
+    const initialPage = Number(root.dataset.initialPage || "1");
+    const showingTpl =
+      root.dataset.showingTpl || "Showing {{shown}} of {{total}}";
+    const allLoadedTpl =
+      root.dataset.allLoadedTpl || "All {{total}} posts loaded";
+
+    let prefs = loadPrefs(defaultPerPage);
+    let sortedPosts = sortPosts(allPosts, prefs.sort);
+    let currentPage = initialPage;
+    let visibleCount = 0;
+
+    // Sync controls to loaded prefs
+    sortSelect.value = prefs.sort;
+    perPageSelect.value = String(prefs.perPage);
+    infiniteToggle.checked = prefs.infiniteScroll;
+
+    const getBatchSize = () =>
+      prefs.perPage === "all" ? Math.max(sortedPosts.length, 1) : prefs.perPage;
+
+    const updateInfiniteUi = () => {
+      const total = sortedPosts.length;
+      const hasMore = visibleCount < total;
+      infiniteStatus.textContent = hasMore
+        ? formatTemplate(showingTpl, { shown: visibleCount, total })
+        : formatTemplate(allLoadedTpl, { total });
+      loadMoreBtn.classList.toggle("hidden", !hasMore);
+    };
+
+    const appendBatch = () => {
+      const batchSize = getBatchSize();
+      const nextCount = Math.min(visibleCount + batchSize, sortedPosts.length);
+      if (nextCount <= visibleCount) return;
+
+      const frag = document.createDocumentFragment();
+      for (let i = visibleCount; i < nextCount; i++) {
+        frag.appendChild(createCardElement(template, sortedPosts[i]));
+      }
+      listEl.appendChild(frag);
+      visibleCount = nextCount;
+      updateInfiniteUi();
+    };
+
+    const setupObserver = () => {
+      cleanupObserver();
+      if (!prefs.infiniteScroll) return;
+
+      activeObserver = new IntersectionObserver(
+        entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            appendBatch();
+            if (visibleCount >= sortedPosts.length) {
+              cleanupObserver();
+            }
+          }
+        },
+        { rootMargin: "200px 0px" }
+      );
+      activeObserver.observe(sentinel);
+    };
+
+    const render = (skipDomIfDefault = false) => {
+      cleanupObserver();
+      staticPagination.classList.add("hidden");
+
+      const isDefaultStatic =
+        prefs.sort === "updated-desc" &&
+        prefs.perPage === defaultPerPage &&
+        !prefs.infiniteScroll &&
+        currentPage === initialPage;
+
+      if (prefs.infiniteScroll) {
+        clientPagination.classList.add("hidden");
+        clientPagination.classList.remove("flex");
+        infiniteControls.classList.remove("hidden");
+        infiniteControls.classList.add("flex");
+
+        listEl.replaceChildren();
+        visibleCount = 0;
+        appendBatch();
+        if (visibleCount < sortedPosts.length) {
+          setupObserver();
+        }
+        return;
+      }
+
+      // Pagination mode
+      infiniteControls.classList.add("hidden");
+      infiniteControls.classList.remove("flex");
+
+      const pageSize = getBatchSize();
+      const totalPages = Math.max(1, Math.ceil(sortedPosts.length / pageSize));
+      currentPage = Math.min(Math.max(1, currentPage), totalPages);
+
+      if (!skipDomIfDefault || !isDefaultStatic) {
+        const start = (currentPage - 1) * pageSize;
+        const slice = sortedPosts.slice(start, start + pageSize);
+        const frag = document.createDocumentFragment();
+        for (const post of slice) {
+          frag.appendChild(createCardElement(template, post));
+        }
+        listEl.replaceChildren(frag);
+      }
+
+      if (totalPages > 1) {
+        clientPagination.classList.remove("hidden");
+        clientPagination.classList.add("flex");
+        pageIndicator.textContent = `${currentPage} / ${totalPages}`;
+        prevBtn.disabled = currentPage <= 1;
+        nextBtn.disabled = currentPage >= totalPages;
+      } else {
+        clientPagination.classList.add("hidden");
+        clientPagination.classList.remove("flex");
+      }
+    };
+
+    sortSelect.addEventListener("change", () => {
+      const value = sortSelect.value as PostSortOrder;
+      if (!VALID_SORTS.has(value)) return;
+      prefs = { ...prefs, sort: value };
+      savePrefs(prefs);
+      sortedPosts = sortPosts(allPosts, prefs.sort);
+      currentPage = 1;
+      render();
+    });
+
+    perPageSelect.addEventListener("change", () => {
+      const raw = perPageSelect.value;
+      const perPage = raw === "all" ? "all" : Math.max(1, Number(raw));
+      prefs = { ...prefs, perPage };
+      savePrefs(prefs);
+      currentPage = 1;
+      render();
+    });
+
+    infiniteToggle.addEventListener("change", () => {
+      prefs = { ...prefs, infiniteScroll: infiniteToggle.checked };
+      savePrefs(prefs);
+      currentPage = 1;
+      render();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage -= 1;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      const totalPages = Math.max(
+        1,
+        Math.ceil(sortedPosts.length / getBatchSize())
+      );
+      if (currentPage < totalPages) {
+        currentPage += 1;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    loadMoreBtn.addEventListener("click", () => {
+      appendBatch();
+      if (visibleCount >= sortedPosts.length) {
+        cleanupObserver();
+      }
+    });
+
+    // Initial render (keeps SSR DOM untouched if prefs match the static page)
+    render(true);
+  }
+
+  document.addEventListener("astro:before-swap", cleanupObserver);
+  document.addEventListener("astro:page-load", initPostList);
+</script>
